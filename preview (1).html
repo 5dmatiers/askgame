@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>Minecraft Quiz Pro</title>
+
+<style>
+body{
+    margin:0;
+    font-family: Arial;
+    direction: rtl;
+    background: linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    color:white;
+}
+
+.card{
+    width:450px;
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(12px);
+    padding:20px;
+    border-radius:20px;
+    box-shadow:0 0 25px #0008;
+    text-align:center;
+    overflow:hidden;
+}
+
+/* العداد */
+#counter{
+    font-size:14px;
+    color:#00c3ff;
+    margin-bottom:10px;
+}
+
+/* السؤال */
+#question{
+    font-size:18px;
+    margin-bottom:20px;
+    opacity:0;
+    transform: translateY(15px);
+    transition:0.4s;
+}
+
+.show{
+    opacity:1;
+    transform: translateY(0);
+}
+
+/* الأزرار */
+button{
+    width:90%;
+    margin:6px;
+    padding:10px;
+    border:none;
+    border-radius:12px;
+    cursor:pointer;
+    font-size:15px;
+    background:#2ecc71;
+    color:white;
+    transition:0.2s;
+}
+
+button:hover{transform:scale(1.02)}
+
+/* صح */
+.correct{
+    background:#2ecc71 !important;
+    animation:pop 0.3s;
+}
+
+/* غلط */
+.wrong{
+    background:#e74c3c !important;
+    animation:shake 0.4s;
+}
+
+/* shake */
+@keyframes shake{
+0%{transform:translateX(0)}
+25%{transform:translateX(-5px)}
+50%{transform:translateX(5px)}
+75%{transform:translateX(-5px)}
+100%{transform:translateX(0)}
+}
+
+/* pop */
+@keyframes pop{
+0%{transform:scale(1)}
+50%{transform:scale(1.1)}
+100%{transform:scale(1)}
+}
+
+/* progress */
+#bar{
+height:6px;
+background:#ffffff22;
+border-radius:10px;
+margin-top:15px;
+overflow:hidden;
+}
+
+#fill{
+height:100%;
+width:0%;
+background:linear-gradient(90deg,#00ff88,#00c3ff);
+transition:0.4s;
+}
+
+.score{
+margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+<h2>⛏️ Minecraft Quiz</h2>
+
+<div id="counter">السؤال 1 / 50</div>
+
+<div id="question">...</div>
+
+<button onclick="ans(0)" id="b0"></button>
+<button onclick="ans(1)" id="b1"></button>
+<button onclick="ans(2)" id="b2"></button>
+
+<div id="bar"><div id="fill"></div></div>
+
+<div class="score">النقاط: <span id="score">0</span></div>
+
+</div>
+
+<script>
+
+/* 50 سؤال */
+let q = [
+{q:"ما هو ارتفاع الدايموند بكثرة؟",a:["-58","-20","-10"],c:0},
+{q:"كم عين إند؟",a:["10","12","15"],c:1},
+{q:"ما يمنع Sculk Sensor؟",a:["الصوف","الحجر","الخشب"],c:0},
+{q:"Netherite Ingot يتصنع من؟",a:["ذهب + Scrap","حديد","خشب"],c:0},
+{q:"Frost Walker؟",a:["جليد","نار","ماء"],c:0},
+{q:"التنين لا يكسر؟",a:["Obsidian","Wood","Dirt"],c:0},
+{q:"Iron Golem قلب؟",a:["50","20","10"],c:0},
+{q:"أداة الكوبلستون؟",a:["Pickaxe","Axe","Shovel"],c:0},
+{q:"Grindstone؟",a:["إزالة Enchant","طبخ","بناء"],c:0},
+{q:"Dragon Breath؟",a:["قنينة","سيف","درع"],c:0},
+
+{q:"PvP الفأس؟",a:["يكسر الدرع","أقوى","أسرع"],c:0},
+{q:"Knockback؟",a:["يدفع","يزيد دم","يشفي"],c:0},
+{q:"End Crystal؟",a:["Obsidian","Wood","Sand"],c:0},
+{q:"Quick Charge؟",a:["Crossbow","Sword","Bow"],c:0},
+{q:"Enchanted Apple؟",a:["Regeneration","Speed","Jump"],c:0},
+{q:"Ender Pearl؟",a:["تنقل","تطير","تبني"],c:0},
+{q:"Fall Damage؟",a:["ماء","حجر","خشب"],c:0},
+{q:"Totem؟",a:["ينقذك","يقتلك","يبني"],c:0},
+{q:"Witch يسقط؟",a:["Potion","Sword","Block"],c:0},
+{q:"TNT؟",a:["Flint","Pickaxe","Water"],c:0},
+
+{q:"Creeper يخاف؟",a:["Cat","Dog","Cow"],c:0},
+{q:"أقوى وحش؟",a:["Warden","Zombie","Skeleton"],c:0},
+{q:"Piglin Overworld؟",a:["Zombie","Fly","Die"],c:0},
+{q:"Sheep jeb_؟",a:["يتغير","يموت","يطير"],c:0},
+{q:"Axolotl؟",a:["Fish","Meat","Bread"],c:0},
+{q:"Ghast؟",a:["نار","ماء","هواء"],c:0},
+{q:"Phantom؟",a:["3 أيام","قتل","نوم"],c:0},
+{q:"Villager Armorer؟",a:["Blast Furnace","Table","Stone"],c:0},
+{q:"Enderman؟",a:["ماء","نار","خشب"],c:0},
+{q:"Elytra؟",a:["End Ship","Village","Nether"],c:0},
+
+{q:"Minecraft القديم؟",a:["Cave Game","Block","Craft"],c:0},
+{q:"المطور؟",a:["Notch","Jeb","Steve"],c:0},
+{q:"أندر Ore؟",a:["Emerald","Coal","Iron"],c:0},
+{q:"ألوان السرير؟",a:["16","10","5"],c:0},
+{q:"Conduit؟",a:["ماء","نار","طيران"],c:0},
+{q:"Elytra؟",a:["Fireworks","Potion","Sword"],c:0},
+{q:"Slime Block؟",a:["قفز","حرق","موت"],c:0},
+{q:"برق خنزير؟",a:["Zombie Piglin","Cow","Dog"],c:0},
+{q:"Glow Berries؟",a:["جمع","صناعة","شراء"],c:0},
+{q:"Looting III؟",a:["أقصى","ضعيف","صفر"],c:0}
+];
+
+let i=0;
+let score=0;
+
+function load(){
+let qq=document.getElementById("question");
+qq.classList.remove("show");
+
+setTimeout(()=>{
+qq.innerText=q[i].q;
+
+b0.innerText=q[i].a[0];
+b1.innerText=q[i].a[1];
+b2.innerText=q[i].a[2];
+
+document.getElementById("counter").innerText =
+"السؤال " + (i+1) + " / " + q.length;
+
+qq.classList.add("show");
+},200);
+}
+
+function ans(x){
+let btn=[b0,b1,b2];
+
+if(x===q[i].c){
+score+=10;
+document.getElementById("score").innerText=score;
+btn[x].classList.add("correct");
+}else{
+btn[x].classList.add("wrong");
+}
+
+document.getElementById("fill").style.width=
+((i+1)/q.length)*100+"%";
+
+setTimeout(()=>{
+btn.forEach(b=>{
+b.classList.remove("correct");
+b.classList.remove("wrong");
+});
+
+i++;
+
+if(i>=q.length){
+document.querySelector(".card").innerHTML=
+`<h2>🎉 خلصت اللعبة</h2><h3>النقاط: ${score}</h3>`;
+}else{
+load();
+}
+},600);
+}
+
+load();
+
+</script>
+
+</body>
+</html>
